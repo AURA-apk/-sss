@@ -14,29 +14,20 @@ services:
   - type: web
     name: stalker-web
     runtime: node
-    plan: starter
+    rootDir: messenger-render
+    plan: free
     region: frankfurt # oregon | ohio | virginia | frankfurt | singapore
-    buildCommand: npm ci --legacy-peer-deps && npm run build
-    preDeployCommand: npx drizzle-kit push
+    buildCommand: npm ci --legacy-peer-deps && npx drizzle-kit push && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     numInstances: 1
     # Диск нужен только для картинок/аватаров. Есть диск → план обязан быть
     # платным, и масштабирование (numInstances > 1) недоступно.
-    disk:
-      name: stalker-uploads
-      mountPath: /var/data/uploads
-      sizeGB: 1
     envVars:
       - key: NODE_VERSION
         value: "22"
       - key: DATABASE_URL
-        fromDatabase:
-          name: stalker-db
-          property: connectionString
-      - key: UPLOAD_DIR
-        value: /var/data/uploads
-      # сайт отдаётся по https → Secure-cookie + HSTS
+        sync: false
       - key: COOKIE_SECURE
         value: "true"
       # ——— HTTP Basic Auth на весь сайт ———
@@ -74,12 +65,3 @@ services:
       #     name: stalker-kv
       #     type: keyvalue
       #     property: connectionString
-
-databases:
-  - name: stalker-db
-    plan: 0.1c-256mb
-    region: frankfurt
-    databaseName: app_db
-    user: app_user
-    postgresMajorVersion: "16"
-    ipAllowList: [] # подключения только изнутри Render
