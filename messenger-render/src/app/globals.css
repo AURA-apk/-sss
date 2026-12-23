@@ -1,0 +1,287 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==================================================================
+   Telegram Web — светлая тема (по умолчанию, как в оригинале)
+   ================================================================== */
+:root {
+  --bg: #ffffff;
+  --panel: #ffffff;
+  --raise: #f4f4f5;
+  --raise-2: #efeff1;
+  --line: rgba(0, 0, 0, 0.08);
+  --line-soft: rgba(0, 0, 0, 0.06);
+  --ink: #000000;
+  --ink-2: #707579;
+  --ink-3: #a2acb4;
+  --accent: #3390ec;
+  --accent-press: #2b7cd3;
+  --accent-wash: rgba(51, 144, 236, 0.14);
+  --accent-ink: #ffffff;
+  --in: #ffffff;
+  --out: #eeffde;
+  --out-ink: #000000;
+  --time-in: #707579;
+  --time-out: #4fae4e;
+  --chat-bg: #dfe7ee;
+  --badge: #3390ec;
+  --badge-mute: #c4c9cc;
+  --online: #0ac630;
+  --danger: #e53935;
+  --scrim: rgba(0, 0, 0, 0.4);
+  --shadow: 0 1px 2px rgba(16, 35, 47, 0.15);
+  --hover: rgba(0, 0, 0, 0.04);
+  color-scheme: light;
+}
+
+/* ==================================================================
+   Telegram Web — тёмная тема
+   ================================================================== */
+.dark {
+  --bg: #17212b;
+  --panel: #17212b;
+  --raise: #242f3d;
+  --raise-2: #2b3949;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-soft: rgba(255, 255, 255, 0.06);
+  --ink: #ffffff;
+  --ink-2: #7d8f9c;
+  --ink-3: #55666f;
+  --accent: #6ab2f2;
+  --accent-press: #5aa3ea;
+  --accent-wash: rgba(106, 178, 242, 0.16);
+  --accent-ink: #ffffff;
+  --in: #182533;
+  --out: #2b5278;
+  --out-ink: #ffffff;
+  --time-in: #6d7f8f;
+  --time-out: #92c1e0;
+  --chat-bg: #0e1621;
+  --badge: #5288c1;
+  --badge-mute: #55666f;
+  --online: #0ac630;
+  --danger: #ec5f5f;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --hover: rgba(255, 255, 255, 0.06);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-raise: var(--raise);
+  --color-raise2: var(--raise-2);
+  --color-line: var(--line);
+  --color-linesoft: var(--line-soft);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink-2);
+  --color-ink3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accentpress: var(--accent-press);
+  --color-accentwash: var(--accent-wash);
+  --color-accentink: var(--accent-ink);
+  --color-in: var(--in);
+  --color-out: var(--out);
+  --color-outink: var(--out-ink);
+  --color-timein: var(--time-in);
+  --color-timeout: var(--time-out);
+  --color-chatbg: var(--chat-bg);
+  --color-badge: var(--badge);
+  --color-badgemute: var(--badge-mute);
+  --color-online: var(--online);
+  --color-danger: var(--danger);
+
+  --font-display: "Roboto", system-ui, sans-serif;
+  --font-body: var(--font-body), "Roboto", system-ui, sans-serif;
+  --font-mono: "Roboto", ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.18) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.18);
+    border-radius: 3px;
+  }
+  .dark *::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+}
+
+@layer components {
+  /* Мелкая служебная подпись — в Telegram это обычный 12px secondary */
+  .caps {
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    line-height: 1.25;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .caps-sm {
+    font-family: var(--font-body);
+    font-size: 11.5px;
+    line-height: 1.25;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Обои чата: узор остаётся на месте, пока лента скроллится */
+  .chat-wall {
+    background-color: var(--chat-bg);
+    background-image:
+      linear-gradient(rgba(233, 239, 244, 0.42), rgba(233, 239, 244, 0.42)),
+      url("/images/wallpaper.jpg");
+    background-size:
+      auto,
+      340px 340px;
+    background-repeat: repeat, repeat;
+    background-attachment: scroll, scroll;
+  }
+
+  .dark .chat-wall {
+    background-image:
+      linear-gradient(rgba(14, 22, 33, 0.87), rgba(14, 22, 33, 0.87)),
+      url("/images/wallpaper.jpg");
+  }
+
+  /* Пузырь сообщения + хвостик как в Telegram */
+  .msg {
+    position: relative;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    word-break: break-word;
+  }
+
+  .msg-in {
+    background: var(--in);
+    color: var(--ink);
+  }
+
+  .msg-out {
+    background: var(--out);
+    color: var(--out-ink);
+  }
+
+  .msg-in.tail {
+    border-bottom-left-radius: 4px;
+  }
+  .msg-in.tail::before {
+    content: "";
+    position: absolute;
+    left: -7px;
+    bottom: 0;
+    width: 8px;
+    height: 13px;
+    background: var(--in);
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  }
+
+  .msg-out.tail {
+    border-bottom-right-radius: 4px;
+  }
+  .msg-out.tail::before {
+    content: "";
+    position: absolute;
+    right: -7px;
+    bottom: 0;
+    width: 8px;
+    height: 13px;
+    background: var(--out);
+    clip-path: polygon(0 0, 0 100%, 100% 100%);
+  }
+
+  .msg img + .meta,
+  .msg p + .meta {
+    margin-top: 2px;
+  }
+}
+
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-pop {
+  animation: pop 0.14s ease-out both;
+}
+
+.animate-typing > span {
+  animation: typing-dot 1.1s ease-in-out infinite;
+}
+.animate-typing > span:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.animate-typing > span:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

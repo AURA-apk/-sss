@@ -1,0 +1,85 @@
+# Render Blueprint — рекомендуемый вариант для семейного мессенджера.
+#
+# Заливаем репозиторий → Render → New → Blueprint → выбираем репозиторий.
+# Render создаст PostgreSQL и web-сервис с постоянным диском.
+#
+# СТОИМОСТЬ: Postgres basic-256mb + web starter + диск 1 ГБ ≈ $13/мес.
+#
+# Free-вариант ($0) — см. DEPLOY.md, раздел «Вариант полностью бесплатно».
+# Схема на Free: web free (спит через 15 мин), БД внешняя (Neon/Supabase),
+# без диска и без Shell.
+
+services:
+  # ——— основное приложение (Next.js) ———
+  - type: web
+    name: stalker-web
+    runtime: node
+    plan: starter
+    region: frankfurt # oregon | ohio | virginia | frankfurt | singapore
+    buildCommand: npm ci --legacy-peer-deps && npm run build
+    preDeployCommand: npx drizzle-kit push
+    startCommand: npm start
+    healthCheckPath: /api/health
+    numInstances: 1
+    # Диск нужен только для картинок/аватаров. Есть диск → план обязан быть
+    # платным, и масштабирование (numInstances > 1) недоступно.
+    disk:
+      name: stalker-uploads
+      mountPath: /var/data/uploads
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: stalker-db
+          property: connectionString
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      # сайт отдаётся по https → Secure-cookie + HSTS
+      - key: COOKIE_SECURE
+        value: "true"
+      # ——— HTTP Basic Auth на весь сайт ———
+      - key: BASIC_AUTH_USER
+        value: family # поменяйте на свой логин
+      - key: BASIC_AUTH_PASS
+        generateValue: true # сгенерируется, виден в Environment
+      # ——— код приглашения при регистрации ———
+      - key: FAMILY_INVITE_CODE
+        generateValue: true
+      # ——— Web Push (VAPID) ———
+      - key: VAPID_SUBJECT
+        value: mailto:admin@example.com # замените на свой email
+      - key: VAPID_PUBLIC_KEY
+        sync: false # заполните вручную (DEPLOY.md, шаг 3)
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      # ——— звонки WebRTC ———
+      - key: CALL_STUN_URLS
+        value: stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302
+      # TURN нужен только для сетей со строгим NAT:
+      # - key: CALL_TURN_URL
+      #   value: turn:turn.example.com:3478
+      # - key: CALL_TURN_USER
+      #   value: user
+      # - key: CALL_TURN_PASS
+      #   value: pass
+
+      # ——— Redis: НЕ нужен при numInstances: 1 ———
+      # Шина событий, presence и rate-limit работают в памяти процесса.
+      # Раскомментируйте блок ниже ТОЛЬКО если поднимаете numInstances: 2+
+      # (тогда добавьте сервис type: keyvalue и уберите disk):
+      # - key: REDIS_URL
+      #   fromService:
+      #     name: stalker-kv
+      #     type: keyvalue
+      #     property: connectionString
+
+databases:
+  - name: stalker-db
+    plan: 0.1c-256mb
+    region: frankfurt
+    databaseName: app_db
+    user: app_user
+    postgresMajorVersion: "16"
+    ipAllowList: [] # подключения только изнутри Render
